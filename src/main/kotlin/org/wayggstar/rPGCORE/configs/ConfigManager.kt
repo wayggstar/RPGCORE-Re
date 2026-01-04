@@ -13,7 +13,7 @@ object ConfigManager {
     lateinit var guiConfig: YamlConfiguration
         private set
     lateinit var levelConfig: YamlConfiguration
-        private set
+        set
     lateinit var messageConfig: YamlConfiguration
         private set
     var rpgItemsEnabled: Boolean = true

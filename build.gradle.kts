@@ -17,7 +17,8 @@ repositories {
     }
     maven ("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     maven(url = "https://mvn.lumine.io/repository/maven-public/")
-
+    maven("https://repo.travja.dev/releases")
+    maven("https://repo.travja.dev/snapshots")
 }
 
 dependencies {
@@ -25,6 +26,7 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8")
     compileOnly("io.lumine:Mythic-Dist:5.6.1")
     compileOnly("me.clip:placeholderapi:2.11.6")
+    compileOnly("studio.magemonkey:fabled:1.0.4-R0.67-SNAPSHOT")
 
 }
 

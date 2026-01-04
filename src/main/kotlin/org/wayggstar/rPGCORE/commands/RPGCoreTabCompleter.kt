@@ -19,7 +19,7 @@ class RPGCoreTabCompleter : TabCompleter {
 
         if (command.name.equals("rpgcore", ignoreCase = true)) {
             return when (args.size) {
-                1 -> listOf("reload", "give", "reset").filter {
+                1 -> listOf("reload", "give", "reset", "givexpbook", "debug").filter {
                     it.startsWith(args[0], ignoreCase = true)
                 }
 
@@ -27,7 +27,7 @@ class RPGCoreTabCompleter : TabCompleter {
                     "give", "reset" -> Bukkit.getOnlinePlayers()
                         .map { it.name }
                         .filter { it.startsWith(args[1], ignoreCase = true) }
-
+                    "debug" -> listOf("true", "false")
                     else -> emptyList()
                 }
                 else -> emptyList()

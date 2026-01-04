@@ -11,6 +11,7 @@ import org.bukkit.inventory.ItemStack
 import org.wayggstar.rPGCORE.RPGCORE
 import org.wayggstar.rPGCORE.configs.ConfigManager
 import org.wayggstar.rPGCORE.msg.MessageManager
+import org.wayggstar.rPGCORE.rpgItems.EquipmentManager
 import org.wayggstar.rPGCORE.stat.*
 
 object StatGui {
@@ -27,8 +28,7 @@ object StatGui {
 
         val data = StatDataManager.get(player)
 
-        // 배경 아이템
-        val bgMaterial = Material.matchMaterial(bgSection.getString("material")?.uppercase() ?: "GRAY_STAINED_GLASS_PANE")
+         val bgMaterial = Material.matchMaterial(bgSection.getString("material")?.uppercase() ?: "GRAY_STAINED_GLASS_PANE")
             ?: Material.GRAY_STAINED_GLASS_PANE
         val bgDisplayName = bgSection.getString("display-name") ?: " "
         val bgLore = bgSection.getStringList("lore")
@@ -39,12 +39,10 @@ object StatGui {
             }
         }
 
-        // 배경 채우기
         for (i in 0 until size) {
             inventory.setItem(i, bgItem)
         }
 
-        // 스텟 아이템
         val statList = guiConfig.getMapList("gui.stats")
         for (entry in statList) {
             val id = entry["id"] as? String ?: continue
@@ -82,16 +80,20 @@ object StatGui {
 
             if (clickedSlot == slot) {
                 val def = StatRegistry.get(id) ?: continue
-                val currentValue = data.stats.getOrDefault(id, 0)
 
-                if (currentValue >= def.max) {
+                val currentBaseValue = data.baseStats.getOrDefault(id, 0)
+
+                if (currentBaseValue >= def.max) {
                     player.sendMessage(MessageManager.get("max-stat-limit"))
                     return
                 }
 
                 if (data.availablePoints > 0) {
-                    data.baseStats[id] = currentValue + 1
+                    data.baseStats[id] = currentBaseValue + 1
                     data.availablePoints -= 1
+
+                    EquipmentManager.updateEquipment(player)
+
                     open(player)
                 } else {
                     val msg = MessageManager.get(

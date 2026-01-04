@@ -8,10 +8,21 @@ data class ItemData(
     val displayName: String,
     val lore: List<String>,
     val customModelData: Int?,
-    val requiremnets: Map<String, Int>,
+    val requiremnets: Map<String, Double>,
     val stats: Map<String, Double>,
-    val weaponStats: Map<String, Double>,
     val effects: List<ItemEffect>,
+    val bind: Boolean?
+)
+
+data class EnhancementScrollData(
+    val id: String,
+    val material: Material,
+    val displayName: String,
+    val lore: List<String>,
+    val customModelData: Int?,
+    val requiremnets: Map<String, Double>,
+    val stats: Map<String, Double>,
+    val successRate: Double,
     val bind: Boolean?
 )
 

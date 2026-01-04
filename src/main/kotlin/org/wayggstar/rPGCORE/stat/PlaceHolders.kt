@@ -6,12 +6,18 @@ fun replaceStatPlaceholders(
     data: PlayerStatData,
     def: StatDefinition
 ): List<String> {
-    val current = data.stats.getOrDefault(statId, 0)
+     val current = data.baseStats.getOrDefault(statId, 0.0).toDouble()
     val availablePoints = data.availablePoints
+
+     val formattedCurrentStat = if (current % 1.0 == 0.0) {
+         current.toInt().toString()
+    } else {
+         "%.2f".format(current)
+    }
 
     return lines.map { line ->
         var replaced = line
-            .replace("{current_stat}", current.toString())
+             .replace("{current_stat}", formattedCurrentStat)
             .replace("{stat_name}", def.displayName)
             .replace("{stat_id}", statId)
             .replace("{statpoints}", availablePoints.toString())
@@ -19,7 +25,8 @@ fun replaceStatPlaceholders(
 
         def.effectPerPoint.forEach { (varName, valuePerPoint) ->
             val value = valuePerPoint * current
-            val displayValue = if (value % 1.0 == 0.0) {
+
+             val displayValue = if (value % 1.0 == 0.0) {
                 value.toInt().toString()
             } else {
                 "%.2f".format(value)

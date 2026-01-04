@@ -7,14 +7,15 @@ class PlayerStatData(
     var availablePoints: Int = 0,
     val baseStats: MutableMap<String, Int> = mutableMapOf()
 ) {
-    private val modifiers = mutableListOf<StatModifier>()
+    val modifiers = mutableListOf<StatModifier>()
 
-    val stats: Map<String, Int>
+    val stats: Map<String, Double>
         get() {
-            val result = baseStats.toMutableMap()
+            val result = baseStats.mapValues { it.value.toDouble() }.toMutableMap()
+
             for (mod in modifiers) {
-                val origin = result.getOrDefault(mod.stat, 0)
-                result[mod.stat] = (origin + mod.value).toInt()
+                val origin = result.getOrDefault(mod.stat, 0.0)
+                result[mod.stat] = origin + mod.value
             }
             return result
         }
@@ -27,6 +28,10 @@ class PlayerStatData(
         modifiers.removeIf { it.source == source }
     }
 
+    fun removeModifiersBySourcePrefix(prefix: String) {
+        modifiers.removeIf { it.source.startsWith(prefix) }
+    }
+
     fun clearModifiers() {
         modifiers.clear()
     }
@@ -35,13 +40,11 @@ class PlayerStatData(
         return baseStats.getOrDefault(stat, 0)
     }
 
-    fun getStatWithModifiers(stat: String): Int {
-        val base = getBaseStat(stat)
-        val bonus = modifiers.filter { it.stat == stat }.sumOf { it.value }
-        return (base + bonus).toInt()
+    fun getStatWithModifiers(stat: String): Double {
+        return this.stats.getOrDefault(stat, 0.0)
     }
 
-    fun hasStatAtLeast(stat: String, required: Int): Boolean {
+    fun hasStatAtLeast(stat: String, required: Double): Boolean {
         return getStatWithModifiers(stat) >= required
     }
 }

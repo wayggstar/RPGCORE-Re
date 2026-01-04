@@ -6,15 +6,18 @@ import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.wayggstar.rPGCORE.RPGCORE
+import org.wayggstar.rPGCORE.passive.PassivePlayerDataManager
 
 class PlayerDataListener: Listener {
 
     @EventHandler
     fun onJoin(e: PlayerJoinEvent){
-        StatDataManager.load(e.player)
+
         Bukkit.getScheduler().runTaskLater(RPGCORE.instance, Runnable {
+            PassivePlayerDataManager.load(e.player)
+            StatDataManager.load(e.player)
             StatApplier.apply(e.player)
-        }, 1L)
+        }, 2L)
     }
 
     @EventHandler

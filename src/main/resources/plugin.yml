@@ -2,9 +2,17 @@ name: RPGCORE
 version: '1.0.1'
 main: org.wayggstar.rPGCORE.RPGCORE
 api-version: '1.20'
-softdepend: [MythicMobs, PlaceholderAPI]
+softdepend: [MythicMobs, PlaceholderAPI, Fabled]
 commands:
   rpgcore:
+    aliases: 스텟
     description: RPGCORE 관리자명령어
   rpgitem:
     description: RPGItem 관리자명령어
+  orb:
+    aliases: 보주
+    description: orb 관리자명령어
+  패시브:
+    description: 패시브명령어들
+  강화:
+    description: 강화

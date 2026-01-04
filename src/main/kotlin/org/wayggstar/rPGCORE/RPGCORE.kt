@@ -10,29 +10,54 @@ import org.wayggstar.rPGCORE.commands.RPGCoreTabCompleter
 import org.wayggstar.rPGCORE.configs.ConfigManager
 import org.wayggstar.rPGCORE.gui.GuiListener
 import org.wayggstar.rPGCORE.level.LevelManager
+import org.wayggstar.rPGCORE.level.NPCLevelManager
+import org.wayggstar.rPGCORE.listeners.PlayerLevelListener
 import org.wayggstar.rPGCORE.mana.ManaManager
 import org.wayggstar.rPGCORE.mm.MythicMobExpListener
 import org.wayggstar.rPGCORE.msg.MessageManager
+import org.wayggstar.rPGCORE.orb.OrbCommand
+import org.wayggstar.rPGCORE.orb.OrbInventoryListener
+import org.wayggstar.rPGCORE.orb.OrbInventoryManager
 import org.wayggstar.rPGCORE.papi.RPGPlaceholderExpansion
+import org.wayggstar.rPGCORE.passive.PassiveCommand
+import org.wayggstar.rPGCORE.passive.PassiveGUI
+import org.wayggstar.rPGCORE.passive.PassivePluginHooks
+import org.wayggstar.rPGCORE.rpgItems.EnhancementManager
 import org.wayggstar.rPGCORE.rpgItems.EquipmentListener
 import org.wayggstar.rPGCORE.rpgItems.ItemDataLoader
 import org.wayggstar.rPGCORE.rpgItems.RPGItemCommand
+import org.wayggstar.rPGCORE.rpgItems.enhancement.EnhancementListener
+import org.wayggstar.rPGCORE.rpgItems.enhancement.RPGItemEnhanceCommand
+import org.wayggstar.rPGCORE.rpgItems.skill.SkillDataManager
+import org.wayggstar.rPGCORE.rpgItems.skill.SkillLoader
 import org.wayggstar.rPGCORE.stat.PlayerDataListener
 import org.wayggstar.rPGCORE.stat.StatDataManager
 import org.wayggstar.rPGCORE.stat.StatRegistry
+import org.wayggstar.rPGCORE.stat.StatUpdateListener
 import org.wayggstar.rPGCORE.stat.effects.*
+import org.wayggstar.rPGCORE.tasks.RegenerationTask
 import java.io.File
 import kotlin.coroutines.Continuation
+import kotlin.properties.Delegates
 
 class RPGCORE : JavaPlugin() {
 
     companion object{
         lateinit var instance: RPGCORE
+        var DEBUG_MODE by Delegates.notNull<Boolean>()
+
     }
+
+    lateinit var npcLevelManager: NPCLevelManager
+
 
     override fun onEnable() {
         instance = this
+        DEBUG_MODE = false
 
+        val skillLoader = SkillLoader()
+        skillLoader.loadAllSkills()
+        SkillDataManager.initialize(skillLoader.getSkills())
         ConfigManager.loadAll(this)
         ItemDataLoader.loadAllItems()
         MythicMobExpListener.register(this)
@@ -42,9 +67,21 @@ class RPGCORE : JavaPlugin() {
             tabCompleter = RPGCoreTabCompleter()
         }
         getCommand("rpgitem")?.setExecutor(RPGItemCommand())
+        getCommand("orb")?.apply {
+            setExecutor(OrbCommand())
+        }
+        getCommand("패시브")?.setExecutor(PassiveCommand())
+        getCommand("강화")?.setExecutor(RPGItemEnhanceCommand())
         HooksRegister()
         PAPIchecker()
-        manaTask(this)
+        RegenerationTask.start()
+        OrbInventoryManager.initialize()
+
+        PassivePluginHooks.onEnable()
+        npcLevelManager = NPCLevelManager()
+        npcLevelManager.loadNPCLevels()
+        server.pluginManager.registerEvents(npcLevelManager, this)
+
         logger.info("§aRPGCORE Plugin Enabled")
     }
 
@@ -56,8 +93,14 @@ class RPGCORE : JavaPlugin() {
     private fun EventRegister(plugin: JavaPlugin){
         server.pluginManager.registerEvents(GuiListener(), plugin)
         server.pluginManager.registerEvents(PlayerDataListener(), plugin)
-        server.pluginManager.registerEvents(StatCombatListener(), plugin)
+        server.pluginManager.registerEvents(FabledCombatListener(), plugin)
+        server.pluginManager.registerEvents(MythicMobsCombatListener(), plugin)
         server.pluginManager.registerEvents(EquipmentListener(), plugin)
+        server.pluginManager.registerEvents(StatUpdateListener(), plugin)
+        server.pluginManager.registerEvents(EnhancementListener(), plugin)
+        server.pluginManager.registerEvents(PlayerLevelListener(), plugin)
+        server.pluginManager.registerEvents(OrbInventoryListener(), plugin)
+        server.pluginManager.registerEvents(PassiveGUI(), plugin)
     }
 
     private fun HooksRegister(){
@@ -72,6 +115,21 @@ class RPGCORE : JavaPlugin() {
         StatEffectHookRegistry.register(MagicDamageHook)
         StatEffectHookRegistry.register(MaxManaHook)
         StatEffectHookRegistry.register(ManaRegenHook)
+        StatEffectHookRegistry.register(LifeStealHook)
+        StatEffectHookRegistry.register(ArmorPenetrationHook)
+        StatEffectHookRegistry.register(SkillCDRHook)
+        StatEffectHookRegistry.register(HPRegenPer5sHook)
+        StatEffectHookRegistry.register(PhyDmgMultHook)
+
+        StatEffectHookRegistry.register(ExtraDamagePercentHook)
+        StatEffectHookRegistry.register(ExtraDamageChanceHook)
+        StatEffectHookRegistry.register(LowHpDamageHook)
+        StatEffectHookRegistry.register(DarkShardHook)
+        StatEffectHookRegistry.register(DarkShardChanceHook)
+
+        StatEffectHookRegistry.register(HolyFirstHitHook)
+        StatEffectHookRegistry.register(HolyExplosionHook)
+        StatEffectHookRegistry.register(HolyExplosionChanceHook)
     }
 
     override fun onDisable() {
@@ -80,13 +138,7 @@ class RPGCORE : JavaPlugin() {
         for (player in Bukkit.getOnlinePlayers()){
             StatDataManager.save(player)
         }
-    }
+        PassivePluginHooks.onDisable()
 
-    fun manaTask(plugin: JavaPlugin){
-        Bukkit.getScheduler().runTaskTimer(plugin, Runnable {
-             run {
-                 ManaManager.regenAll()
-             }
-        }, 20L, 20L)
     }
 }

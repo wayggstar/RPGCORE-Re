@@ -26,24 +26,20 @@ object EquipmentManager {
         val statData = StatDataManager.get(player)
         val manaData = ManaManager.get(player)
 
-        statData.removeModifiersBySourcePrefix("EQUIP" + "_")
-        RPGCORE.instance.logger.log(Level.FINER, "[EquipmentManager] 기존 장비 모디파이어 제거 완료: ${player.name}")
+        statData.removeModifiersBySourcePrefix(EQUIP_SOURCE_PREFIX + "_")
 
-        manaData.maxMana = 0.0
-        manaData.regenRate = 0.0
+        val armorContents = player.inventory.armorContents // [Boots, Legs, Chest, Helmet] 순서임에 주의
+        val equipmentMap = mapOf(
+            "helmet" to player.inventory.helmet,
+            "chest" to player.inventory.chestplate,
+            "legs" to player.inventory.leggings,
+            "boots" to player.inventory.boots,
+            "main" to player.inventory.itemInMainHand
+        )
 
-        val equippedItems = listOfNotNull(
-            player.inventory.helmet,
-            player.inventory.chestplate,
-            player.inventory.leggings,
-            player.inventory.boots,
-            player.inventory.itemInMainHand
-        ).filter { ItemUtils.getItemId(it) != null }
+        for ((slot, item) in equipmentMap) {
+            if (item == null) continue
 
-        val slotNames = listOf("helmet", "chest", "legs", "boots", "main")
-
-        for ((index, item) in equippedItems.withIndex()) {
-            val slot = slotNames.getOrNull(index) ?: "slot$index"
             val id = ItemUtils.getItemId(item) ?: continue
             val itemData = ItemDataLoader.getItemById(id) ?: continue
 
@@ -51,11 +47,9 @@ object EquipmentManager {
 
             for ((statKey, _) in itemData.stats) {
                 val value = ItemUtils.getNBTStatValue(item, statKey)
-
                 val modifierId = "${sourceBase}_$statKey"
-                statData.addModifier(org.wayggstar.rPGCORE.stat.StatModifier(modifierId, statKey, value))
 
-                RPGCORE.instance.logger.log(Level.FINER, "[EquipmentManager] ${player.name} 장비 모디파이어 추가 -> source=$modifierId stat=$statKey value=$value")
+                statData.addModifier(org.wayggstar.rPGCORE.stat.StatModifier(modifierId, statKey, value))
             }
         }
 

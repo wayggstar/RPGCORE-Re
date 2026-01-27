@@ -16,3 +16,5 @@ commands:
     description: 패시브명령어들
   강화:
     description: 강화
+  event:
+    description: 다양한 이벤트

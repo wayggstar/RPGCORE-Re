@@ -15,7 +15,8 @@ import org.wayggstar.rPGCORE.level.PlayerLevelDataManager
 import org.wayggstar.rPGCORE.stat.StatApplier
 import org.wayggstar.rPGCORE.stat.StatDataManager
 import org.wayggstar.rPGCORE.level.ExperienceBook
-import org.wayggstar.rPGCORE.passive.PassivePluginHooks
+import org.wayggstar.rPGCORE.passive.PassivePlayerDataManager
+import org.wayggstar.rPGCORE.passive.PassiveRegistry
 
 class RPGCoreCommand:CommandExecutor {
     override fun onCommand(sender: CommandSender, command: Command, label: String, args: Array<out String>): Boolean {
@@ -28,7 +29,11 @@ class RPGCoreCommand:CommandExecutor {
             "reload" -> {
                 if (sender.isOp) {
                     ConfigManager.loadAll(RPGCORE.instance)
-                    PassivePluginHooks.onEnable()
+
+                    PassiveRegistry.loadAll()
+                    Bukkit.getOnlinePlayers().forEach {
+                        StatDataManager.load(it)
+                    }
                     sender.sendMessage("§a설정이 재로드되었습니다.")
                 }else {
                     sender.sendMessage("§c권한이 없습니다.")

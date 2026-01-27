@@ -98,16 +98,17 @@ object LevelManager {
             data.level++
             loopCount++
 
-            val statPoints = getStatPointsForLevel(data.level)
+            var statPoints = getStatPointsForLevel(data.level)
+
+            val passiveData = PassivePlayerDataManager.get(player)
+            if (passiveData.learned.contains("도박사")) {
+                statPoints += 2
+            }
+
             val statData = StatDataManager.get(player)
             statData.availablePoints += statPoints
 
-            val passiveData = PassivePlayerDataManager.get(player)
             if (data.level % 20 == 0) {
-                passiveData.passivePoints = (passiveData.passivePoints ?: 0) + 1
-                PassivePlayerDataManager.save(player)
-                if (DEBUG_MODE) player.sendMessage("§e[Passive] 레벨 ${data.level} 달성으로 패시브 포인트 +1 지급")
-                player.sendMessage("§6축하합니다! §eLv ${data.level} §6달성 — 패시브 포인트를 1 획득했습니다.")
                 val announce = "§6§l[ 서버 공지 ] §e${player.name}§f 님이 §aLv ${data.level} §f을 달성했습니다!"
                 player.server.broadcastMessage(announce)
             }

@@ -14,7 +14,6 @@ class PlayerDataListener: Listener {
     fun onJoin(e: PlayerJoinEvent){
 
         Bukkit.getScheduler().runTaskLater(RPGCORE.instance, Runnable {
-            PassivePlayerDataManager.load(e.player)
             StatDataManager.load(e.player)
             StatApplier.apply(e.player)
         }, 2L)
@@ -23,5 +22,6 @@ class PlayerDataListener: Listener {
     @EventHandler
     fun onQuit(e: PlayerQuitEvent){
         StatDataManager.save(e.player)
+        StatDataManager.remove(e.player)
     }
 }

@@ -22,25 +22,15 @@ object StatMetaKeys {
     const val PHY_DMG_MULT = "phy-dmg-mult"
     const val SKILL_CDR_PERCENT = "skill-cdr-percent"
     const val HP_REGEN_PER_5S = "hp-regen-per-5s"
-
-    const val EXTRA_DAMAGE_PERCENT = "extra-damage-percent"
-    const val EXTRA_DAMAGE_CHANCE = "extra-damage-chance"
-    const val LOW_HP_DAMAGE = "low-hp-damage"
-    const val DARK_SHARD = "dark-shard"
-    const val DARK_SHARD_CHANCE = "dark-shard-chance"
-
-    const val HOLY_FIRST_HIT = "holy-first-hit"
-    const val HOLY_EXPLOSION = "holy-explosion"
-    const val HOLY_EXPLOSION_CHANCE = "holy-explosion-chance"
+    const val MOVE_SPEED_PERCENT = "move-speed-percent"
+    const val MOVE_SPEED_AMOUNT = "move-speed-amount"
 
     val ADDITIVE_KEYS = setOf(
         DEFENSE, DODGE_CHANCE, CRIT_CHANCE, CRIT_DAMAGE,
         LIFE_STEAL, ARMOR_PENETRATION, LIFESTEAL_PERCENT,
         MAGIC_DAMAGE, ATTACK_DAMAGE, PHY_DMG_MULT,
         SKILL_CDR_PERCENT, HP_REGEN_PER_5S,
-        EXTRA_DAMAGE_PERCENT, EXTRA_DAMAGE_CHANCE,
-        LOW_HP_DAMAGE, DARK_SHARD, DARK_SHARD_CHANCE,
-        HOLY_FIRST_HIT, HOLY_EXPLOSION, HOLY_EXPLOSION_CHANCE
+        MOVE_SPEED_PERCENT, MOVE_SPEED_AMOUNT
     )
 }
 
@@ -63,17 +53,8 @@ fun Player.getMagicDamageMultiplier(): Double = getStatMetaDouble(StatMetaKeys.M
 fun Player.getMaxHealthStat(): Double = this.getAttribute(Attribute.GENERIC_MAX_HEALTH)?.baseValue ?: 20.0
 fun Player.getAttackDamageStat(): Double = getStatMetaDouble(StatMetaKeys.ATTACK_DAMAGE)
 fun Player.getAttackSpeedStat(): Double = this.getAttribute(Attribute.GENERIC_ATTACK_SPEED)?.baseValue ?: 4.0
-
-fun Player.getExtraDamagePercent(): Double = getStatMetaDouble(StatMetaKeys.EXTRA_DAMAGE_PERCENT)/ 100.0
-fun Player.getExtraDamageChance(): Double = getStatMetaDouble(StatMetaKeys.EXTRA_DAMAGE_CHANCE)/ 100.0
-fun Player.getLowHpDamage(): Double = getStatMetaDouble(StatMetaKeys.LOW_HP_DAMAGE)/ 100.0
-fun Player.getDarkShard(): Double = getStatMetaDouble(StatMetaKeys.DARK_SHARD)/ 100.0
-fun Player.getDarkShardChance(): Double = getStatMetaDouble(StatMetaKeys.DARK_SHARD_CHANCE)/ 100.0
-
-fun Player.getHolyFirstHit(): Double = getStatMetaDouble(StatMetaKeys.HOLY_FIRST_HIT)/ 100.0
-fun Player.getHolyExplosion(): Double = getStatMetaDouble(StatMetaKeys.HOLY_EXPLOSION)/ 100.0
-fun Player.getHolyExplosionChance(): Double = getStatMetaDouble(StatMetaKeys.HOLY_EXPLOSION_CHANCE)/ 100.0
-
+fun Player.getMoveSpeedPercent(): Double = getStatMetaDouble(StatMetaKeys.MOVE_SPEED_PERCENT)
+fun Player.getMoveSpeedAmount(): Double = getStatMetaDouble(StatMetaKeys.MOVE_SPEED_AMOUNT)
 
 private fun getHookUUID(key: String): UUID = UUID.nameUUIDFromBytes(key.toByteArray())
 
@@ -173,16 +154,6 @@ object LifeStealHook : MetadataHook(StatMetaKeys.LIFE_STEAL)
 object MagicDamageHook : MetadataHook(StatMetaKeys.MAGIC_DAMAGE)
 object SkillCDRHook : MetadataHook(StatMetaKeys.SKILL_CDR_PERCENT)
 object HPRegenPer5sHook : MetadataHook(StatMetaKeys.HP_REGEN_PER_5S)
-
-object ExtraDamagePercentHook : MetadataHook(StatMetaKeys.EXTRA_DAMAGE_PERCENT)
-object ExtraDamageChanceHook : MetadataHook(StatMetaKeys.EXTRA_DAMAGE_CHANCE)
-object LowHpDamageHook : MetadataHook(StatMetaKeys.LOW_HP_DAMAGE)
-object DarkShardHook : MetadataHook(StatMetaKeys.DARK_SHARD)
-object DarkShardChanceHook : MetadataHook(StatMetaKeys.DARK_SHARD_CHANCE)
-
-object HolyFirstHitHook : MetadataHook(StatMetaKeys.HOLY_FIRST_HIT)
-object HolyExplosionHook : MetadataHook(StatMetaKeys.HOLY_EXPLOSION)
-object HolyExplosionChanceHook : MetadataHook(StatMetaKeys.HOLY_EXPLOSION_CHANCE)
 
 object MaxManaHook : StatEffectHook {
     override val key = "max-mana"
